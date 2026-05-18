@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gratidômetro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Nunito+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-deep: #2D5A0E;
+    --green-main: #3B6D11;
+    --green-mid: #639922;
+    --green-light: #EAF3DE;
+    --green-pale: #F4FAF0;
+    --gold: #F5A623;
+    --red-heart: #D94F4F;
+    --text-dark: #1C2B0E;
+    --text-mid: #4A6330;
+    --text-soft: #7A8F6B;
+    --white: #FFFFFF;
+    --border: rgba(99,153,34,0.2);
+  }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--green-pale);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem 3rem;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(99,153,34,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(59,109,17,0.06) 0%, transparent 50%);
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+    animation: fadeDown 0.5s ease both;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+  }
+  .logo svg { width: 72px; height: 72px; }
+  .app-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--green-main);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+  .app-sub {
+    font-size: 14px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+  .date-pill {
+    display: inline-block;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 12px;
+    color: var(--text-mid);
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--green-mid);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 0.875rem;
+    animation: fadeUp 0.45s ease both;
+  }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.12s; }
+  .card:nth-child(3) { animation-delay: 0.19s; }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .card-question {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  /* ── Chips ── */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-mid);
+    background: var(--white);
+    transition: all 0.18s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip:hover {
+    border-color: var(--green-mid);
+    background: var(--green-light);
+    color: var(--green-main);
+  }
+  .chip.selected {
+    background: var(--green-light);
+    border-color: var(--green-mid);
+    color: var(--green-main);
+    font-weight: 600;
+  }
+  .chip.selected::before { content: '✓ '; font-size: 11px; }
+
+  /* ── Textarea ── */
+  textarea {
+    width: 100%;
+    min-height: 72px;
+    resize: vertical;
+    font-size: 14px;
+    font-family: 'Nunito Sans', sans-serif;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    color: var(--text-dark);
+    background: var(--green-pale);
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.55;
+  }
+  textarea::placeholder { color: var(--text-soft); }
+  textarea:focus { border-color: var(--green-mid); background: var(--white); }
+
+  /* ── Level buttons ── */
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .level-btn {
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 4px 8px;
+    text-align: center;
+    background: var(--white);
+    transition: all 0.18s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .level-btn:hover { background: var(--green-pale); border-color: var(--green-mid); }
+  .level-btn .licon { font-size: 22px; display: block; }
+  .level-btn .lname { font-size: 10px; font-weight: 600; color: var(--text-soft); margin-top: 5px; display: block; line-height: 1.2; }
+  .level-btn .lnum  { font-size: 9px; color: var(--text-soft); display: block; margin-top: 1px; }
+
+  .level-btn.sel-1 { background: #FEECEC; border-color: #E24B4A; }
+  .level-btn.sel-1 .lname, .level-btn.sel-1 .lnum { color: #A32D2D; }
+  .level-btn.sel-2 { background: #FEF4E0; border-color: #EF9F27; }
+  .level-btn.sel-2 .lname, .level-btn.sel-2 .lnum { color: #854F0B; }
+  .level-btn.sel-3 { background: #E6F4FB; border-color: #378ADD; }
+  .level-btn.sel-3 .lname, .level-btn.sel-3 .lnum { color: #185FA5; }
+  .level-btn.sel-4 { background: var(--green-light); border-color: var(--green-mid); }
+  .level-btn.sel-4 .lname, .level-btn.sel-4 .lnum { color: var(--green-main); }
+  .level-btn.sel-5 { background: #DFFAF2; border-color: #1D9E75; }
+  .level-btn.sel-5 .lname, .level-btn.sel-5 .lnum { color: #0F6E56; }
+
+  /* ── Submit ── */
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--green-main);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 0.25rem;
+    transition: background 0.2s, transform 0.12s;
+    letter-spacing: 0.2px;
+    animation: fadeUp 0.45s 0.25s ease both;
+  }
+  .submit-btn:hover { background: var(--green-deep); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled {
+    background: #C5D9B5;
+    color: #8AAA72;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── Result ── */
+  .result-view {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+  .result-view.show { display: block; }
+
+  .result-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem 1.75rem;
+    text-align: center;
+    margin-bottom: 0.875rem;
+  }
+  .result-icon-wrap {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    background: var(--green-light);
+  }
+  .result-level-name {
+    font-family: 'Nunito', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .result-level-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--green-mid);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+  }
+  .result-meter {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+  .meter-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .meter-dot.on { background: var(--green-mid); }
+
+  .result-msg {
+    font-size: 15px;
+    color: var(--text-mid);
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+  }
+  .result-grats-box {
+    background: var(--green-pale);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-mid);
+    font-style: italic;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    color: var(--text-mid);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .reset-btn:hover { background: var(--green-light); border-color: var(--green-mid); color: var(--green-main); }
+
+  /* ── Streak ── */
+  .streak-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 16px;
+    margin-bottom: 1rem;
+    animation: fadeDown 0.5s 0.1s ease both;
+  }
+  .streak-flame { font-size: 22px; }
+  .streak-info { flex: 1; }
+  .streak-num { font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 700; color: var(--green-main); }
+  .streak-sub { font-size: 11px; color: var(--text-soft); }
+  .streak-dots { display: flex; gap: 5px; }
+  .streak-day { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .streak-day.done { background: var(--green-mid); }
+  .streak-day.today { background: var(--gold); }
+
+  /* ── Celebration overlay ── */
+  .confetti-wrap {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: 24px;
+  }
+  .confetti-wrap.active { display: block; }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: confettiFall 1.2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(180px) rotate(360deg); opacity: 0; }
+  }
+  .result-card { position: relative; overflow: hidden; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 12px;
+    color: var(--text-soft);
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+  .footer strong { color: var(--text-mid); }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 400px) {
+    .app-title { font-size: 22px; }
+    .level-btn .licon { font-size: 18px; }
+    .level-btn .lname { font-size: 9px; }
+    .card { padding: 1rem 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <svg viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="48" cy="48" r="48" fill="#3B6D11"/>
+        <circle cx="48" cy="42" r="22" fill="#EAF3DE"/>
+        <path d="M48 52 C43 47 36 43 36 37 C36 32.5 39.5 29 43.5 29 C45.8 29 47.8 30.2 48 31 C48.2 30.2 50.2 29 52.5 29 C56.5 29 60 32.5 60 37 C60 43 53 47 48 52Z" fill="#D94F4F"/>
+        <circle cx="40" cy="38" r="2.5" fill="#1C2B0E"/>
+        <circle cx="56" cy="38" r="2.5" fill="#1C2B0E"/>
+        <path d="M40 44.5 Q48 50.5 56 44.5" stroke="#3B6D11" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M30 62 Q34 56 40 55 L48 53 L56 55 Q62 56 66 62 Q68 68 62 76 Q58 80 48 83 Q38 80 34 76 Q28 68 30 62Z" fill="#EAF3DE"/>
+        <path d="M38 70 Q43 74.5 48 75 Q53 74.5 58 70" stroke="#3B6D11" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <circle cx="36" cy="67" r="3" fill="#F5A623" opacity="0.75"/>
+        <circle cx="60" cy="67" r="3" fill="#F5A623" opacity="0.75"/>
+      </svg>
+    </div>
+    <h1 class="app-title">Gratidômetro</h1>
+    <p class="app-sub">Como está seu nível de gratidão hoje?</p>
+    <div class="date-pill" id="dateBadge"></div>
+  </header>
+
+  <!-- Streak bar -->
+  <div class="streak-bar" id="streakBar">
+    <div class="streak-flame" id="streakFlame">🌱</div>
+    <div class="streak-info">
+      <div class="streak-num" id="streakNum">Comece hoje!</div>
+      <div class="streak-sub" id="streakSub">Registre sua gratidão diariamente</div>
+    </div>
+    <div class="streak-dots" id="streakDots"></div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progBar"></div>
+  </div>
+
+  <!-- Form -->
+  <div id="formView">
+
+    <div class="card">
+      <div class="card-label">Passo 1 — Foco da gratidão</div>
+      <div class="card-question">A quem ou ao que você é grato(a) hoje?</div>
+      <div class="chips" id="chipsArea">
+        <div class="chip" onclick="toggleChip(this,'família')">família</div>
+        <div class="chip" onclick="toggleChip(this,'saúde')">saúde</div>
+        <div class="chip" onclick="toggleChip(this,'amigos')">amigos</div>
+        <div class="chip" onclick="toggleChip(this,'trabalho')">trabalho</div>
+        <div class="chip" onclick="toggleChip(this,'fé')">fé</div>
+        <div class="chip" onclick="toggleChip(this,'natureza')">natureza</div>
+        <div class="chip" onclick="toggleChip(this,'aprendizado')">aprendizado</div>
+        <div class="chip" onclick="toggleChip(this,'um momento especial')">momento especial</div>
+        <div class="chip" onclick="toggleChip(this,'minha escola')">minha escola</div>
+        <div class="chip" onclick="toggleChip(this,'eu mesmo(a)')">eu mesmo(a)</div>
+        <div class="chip" onclick="toggleChip(this,'meu professor(a)')">meu professor(a)</div>
+        <div class="chip" onclick="toggleChip(this,'minha turma')">minha turma</div>
+      </div>
+      <textarea id="gratText" placeholder="Escreva com suas palavras... por que você é grato(a) hoje?" oninput="updateProgress()"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Passo 2 — Nível de gratidão</div>
+      <div class="card-question">Como você está se sentindo agora?</div>
+      <div class="levels">
+        <div class="level-btn" id="lv1" onclick="selectLevel(1)">
+          <span class="licon">😔</span>
+          <span class="lname">Baixo</span>
+          <span class="lnum">nível 1</span>
+        </div>
+        <div class="level-btn" id="lv2" onclick="selectLevel(2)">
+          <span class="licon">🙂</span>
+          <span class="lname">Médio</span>
+          <span class="lnum">nível 2</span>
+        </div>
+        <div class="level-btn" id="lv3" onclick="selectLevel(3)">
+          <span class="licon">😊</span>
+          <span class="lname">Satisfatório</span>
+          <span class="lnum">nível 3</span>
+        </div>
+        <div class="level-btn" id="lv4" onclick="selectLevel(4)">
+          <span class="licon">😁</span>
+          <span class="lname">Ótimo</span>
+          <span class="lnum">nível 4</span>
+        </div>
+        <div class="level-btn" id="lv5" onclick="selectLevel(5)">
+          <span class="licon">🤩</span>
+          <span class="lname">Excepcional</span>
+          <span class="lnum">nível 5</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitForm()" disabled>
+      Registrar minha gratidão hoje ✦
+    </button>
+
+  </div>
+
+  <!-- Result -->
+  <div class="result-view" id="resultView">
+    <div class="result-card">
+      <div class="confetti-wrap" id="confettiWrap"></div>
+      <div class="result-icon-wrap" id="resIconWrap">
+        <span id="resIcon"></span>
+      </div>
+      <div class="result-level-num" id="resNum"></div>
+      <div class="result-level-name" id="resName"></div>
+      <div class="result-meter" id="resMeter"></div>
+      <p class="result-msg" id="resMsg"></p>
+      <div class="result-grats-box" id="resGrats"></div>
+    </div>
+    <button class="reset-btn" onclick="resetForm()">↩ Registrar novamente</button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div id="dailyQuote" style="font-style:italic; color: var(--text-mid); margin-bottom:10px; font-size:13px; line-height:1.6;"></div>
+    <div style="margin-bottom:6px;"><strong>Gratidômetro</strong> · Como posso expandir minha gratidão?</div>
+    <div style="font-style:italic;">Criação: By <strong>Júnia Melo</strong></div>
+  </footer>
+
+</div>
+
+<script>
+  var selectedLevel = 0;
+  var selectedChips = [];
+
+  var levels = [
+    { icon:'😔', name:'Baixo', color:'#FEECEC', msg:'Tudo bem. Reconhecer até um pequeno momento já é um passo enorme. Amanhã pode ser diferente.' },
+    { icon:'🙂', name:'Médio', color:'#FEF4E0', msg:'Você está no caminho. Perceber o que há de bom, mesmo que discretamente, já é praticar a gratidão.' },
+    { icon:'😊', name:'Satisfatório', color:'#E6F4FB', msg:'Que bom! Você está encontrando beleza nas coisas do dia a dia. Continue assim.' },
+    { icon:'😁', name:'Ótimo', color:'#EAF3DE', msg:'Sua gratidão está florescendo! Esse sentimento transborda e contagia as pessoas ao redor.' },
+    { icon:'🤩', name:'Excepcional', color:'#DFFAF2', msg:'Incrível! Você está em plena conexão com a gratidão. Esse é um dos seus melhores dias.' }
+  ];
+
+  var quotes = [
+    '"A gratidão transforma o que temos em suficiente." — Melodie Beattie',
+    '"Quem não é grato pelo pouco, não será grato pelo muito." — Provérbio',
+    '"A gratidão é a memória do coração." — Jean Massieu',
+    '"Comece cada dia com um coração grato." — Anônimo',
+    '"Gratidão abre a porta para mais bênçãos." — Oprah Winfrey',
+    '"Felicidade não é ter o que você quer, mas ser grato pelo que tem." — Anônimo',
+    '"Um coração grato é um coração cheio." — Anônimo',
+    '"A gratidão é o mais belo flor que brota da alma." — Henry Ward Beecher'
+  ];
+
+  var confettiColors = ['#3B6D11','#639922','#F5A623','#D94F4F','#1D9E75','#EAF3DE'];
+
+  function getToday() {
+    var d = new Date();
+    return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+  }
+
+  function getStreak() {
+    try {
+      var data = JSON.parse(localStorage.getItem('grato_streak') || '{"days":[],"streak":0}');
+      return data;
+    } catch(e) { return { days:[], streak:0 }; }
+  }
+
+  function saveStreak() {
+    var data = getStreak();
+    var today = getToday();
+    if (data.days.indexOf(today) === -1) {
+      data.days.push(today);
+      data.days = data.days.slice(-30);
+      var streak = 0;
+      var d = new Date();
+      for (var i = 0; i < 30; i++) {
+        var check = new Date(d); check.setDate(d.getDate() - i);
+        var key = check.getFullYear()+'-'+(check.getMonth()+1)+'-'+check.getDate();
+        if (data.days.indexOf(key) > -1) streak++;
+        else break;
+      }
+      data.streak = streak;
+      localStorage.setItem('grato_streak', JSON.stringify(data));
+    }
+    return data;
+  }
+
+  function renderStreak() {
+    var data = getStreak();
+    var today = getToday();
+    var alreadyDone = data.days.indexOf(today) > -1;
+    var streak = data.streak;
+    var flameEl = document.getElementById('streakFlame');
+    var numEl = document.getElementById('streakNum');
+    var subEl = document.getElementById('streakSub');
+    var dotsEl = document.getElementById('streakDots');
+
+    if (streak === 0 && !alreadyDone) {
+      flameEl.textContent = '🌱'; numEl.textContent = 'Comece hoje!'; subEl.textContent = 'Registre sua gratidão diariamente';
+    } else if (streak === 1) {
+      flameEl.textContent = '✨'; numEl.textContent = '1 dia seguido!'; subEl.textContent = 'Ótimo começo — volte amanhã';
+    } else if (streak < 7) {
+      flameEl.textContent = '🔥'; numEl.textContent = streak + ' dias seguidos!'; subEl.textContent = 'Você está construindo um hábito bonito';
+    } else if (streak < 30) {
+      flameEl.textContent = '⚡'; numEl.textContent = streak + ' dias seguidos!'; subEl.textContent = 'Incrível! Sua gratidão é uma chama viva';
+    } else {
+      flameEl.textContent = '🏆'; numEl.textContent = streak + ' dias!'; subEl.textContent = 'Mestre da gratidão — extraordinário!';
+    }
+
+    var html = '';
+    for (var i = 6; i >= 0; i--) {
+      var dd = new Date(); dd.setDate(dd.getDate() - i);
+      var k = dd.getFullYear()+'-'+(dd.getMonth()+1)+'-'+dd.getDate();
+      var cls = 'streak-day';
+      if (k === today && alreadyDone) cls += ' done';
+      else if (k === today) cls += ' today';
+      else if (data.days.indexOf(k) > -1) cls += ' done';
+      html += '<div class="'+cls+'" title="'+k+'"></div>';
+    }
+    dotsEl.innerHTML = html;
+  }
+
+  function showConfetti(level) {
+    if (level < 3) return;
+    var wrap = document.getElementById('confettiWrap');
+    wrap.innerHTML = '';
+    wrap.classList.add('active');
+    var count = level === 5 ? 24 : level === 4 ? 16 : 10;
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + '%';
+      el.style.top = '-10px';
+      el.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+      el.style.animationDelay = (Math.random() * 0.6) + 's';
+      el.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+      el.style.transform = 'rotate('+Math.random()*360+'deg)';
+      wrap.appendChild(el);
+    }
+    setTimeout(function(){ wrap.classList.remove('active'); wrap.innerHTML=''; }, 2000);
+  }
+
+  function init() {
+    var d = new Date();
+    var opts = { weekday:'long', day:'numeric', month:'long' };
+    var str = d.toLocaleDateString('pt-BR', opts);
+    document.getElementById('dateBadge').textContent = str.charAt(0).toUpperCase() + str.slice(1);
+    var q = quotes[d.getDate() % quotes.length];
+    document.getElementById('dailyQuote').textContent = q;
+    renderStreak();
+  }
+
+  function toggleChip(el, val) {
+    var idx = selectedChips.indexOf(val);
+    if (idx > -1) { selectedChips.splice(idx,1); el.classList.remove('selected'); }
+    else { selectedChips.push(val); el.classList.add('selected'); }
+    updateProgress();
+  }
+
+  function selectLevel(n) {
+    selectedLevel = n;
+    for (var i = 1; i <= 5; i++) {
+      var b = document.getElementById('lv'+i);
+      b.className = 'level-btn';
+      if (i === n) b.classList.add('sel-'+n);
+    }
+    updateProgress();
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  function updateProgress() {
+    var hasTopic = selectedChips.length > 0 || document.getElementById('gratText').value.trim().length > 0;
+    var pct = 0;
+    if (hasTopic && selectedLevel > 0) pct = 100;
+    else if (hasTopic || selectedLevel > 0) pct = 50;
+    document.getElementById('progBar').style.width = pct + '%';
+  }
+
+  function submitForm() {
+    var text = document.getElementById('gratText').value.trim();
+    var lv = levels[selectedLevel - 1];
+    var parts = [];
+    if (selectedChips.length > 0) parts.push(selectedChips.join(', '));
+    if (text) parts.push('"' + text + '"');
+    var gratStr = parts.length > 0
+      ? 'Hoje você é grato(a) por: ' + parts.join(' — ')
+      : 'Você registrou sua gratidão hoje.';
+
+    var streakData = saveStreak();
+
+    document.getElementById('resIcon').textContent = lv.icon;
+    document.getElementById('resIconWrap').style.background = lv.color;
+    document.getElementById('resNum').textContent = 'Nível ' + selectedLevel + ' de 5';
+    document.getElementById('resName').textContent = lv.name;
+    document.getElementById('resMsg').textContent = lv.msg;
+    document.getElementById('resGrats').textContent = gratStr;
+
+    var streakMsg = '';
+    if (streakData.streak >= 2) streakMsg = ' · ' + streakData.streak + ' dias seguidos 🔥';
+    document.getElementById('resNum').textContent = 'Nível ' + selectedLevel + ' de 5' + streakMsg;
+
+    var dots = '';
+    for (var i = 1; i <= 5; i++) {
+      dots += '<div class="meter-dot' + (i <= selectedLevel ? ' on' : '') + '"></div>';
+    }
+    document.getElementById('resMeter').innerHTML = dots;
+
+    document.getElementById('progBar').style.width = '100%';
+    document.getElementById('formView').style.display = 'none';
+    var rv = document.getElementById('resultView');
+    rv.classList.add('show');
+    rv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setTimeout(function(){ showConfetti(selectedLevel); }, 300);
+    renderStreak();
+  }
+
+  function resetForm() {
+    selectedLevel = 0;
+    selectedChips = [];
+    document.getElementById('gratText').value = '';
+    document.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('selected'); });
+    for (var i = 1; i <= 5; i++) document.getElementById('lv'+i).className = 'level-btn';
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('progBar').style.width = '0%';
+    document.getElementById('resultView').classList.remove('show');
+    document.getElementById('formView').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  init();
+</script>
+</body>
+</html>
